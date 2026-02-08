@@ -3,6 +3,8 @@
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/dto/LoginRequest.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/dto/JwtResponse.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/security/UserDetailsServiceImpl.java
+/Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/controller/ProductController.java
+/Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/model/Product.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/security/JwtTokenProvider.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/dto/RegisterRequest.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/model/User.java
@@ -10,4 +12,5 @@
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/model/Role.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/dto/MessageResponse.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/controller/AuthController.java
+/Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/repository/ProductRepository.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/security/JwtAuthenticationFilter.java
