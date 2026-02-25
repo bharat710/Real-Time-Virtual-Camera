@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: cloudmart-db
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: cloudmart
+      MYSQL_ROOT_PASSWORD: rootpassword
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - cloudmart-net
+
+  backend:
+    build:
+      context: ./backend
+    container_name: cloudmart-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=cloudmart
+      - DB_USER=root
+      - DB_PASSWORD=rootpassword
+      - JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+      - JWT_EXPIRATION_MS=86400000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cloudmart-net
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_URL=http://localhost:8080
+    container_name: cloudmart-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - cloudmart-net
+
+volumes:
+  mysql-data:
+
+networks:
+  cloudmart-net:
+    driver: bridge
