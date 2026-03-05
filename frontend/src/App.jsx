@@ -10,6 +10,7 @@ import { Cart } from './pages/Cart';
 import { CustomerOrders } from './pages/CustomerOrders';
 import { AdminProducts } from './pages/AdminProducts';
 import { AdminOrders } from './pages/AdminOrders';
+import { ProductDetails } from './pages/ProductDetails';
 import './App.css';
 
 // Protected Route Component for General Users
@@ -60,6 +61,7 @@ function AppContent() {
           <Route path="/" element={<ProductCatalog />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/product/:id" element={<ProductDetails />} />
 
           {/* Protected Customer Routes */}
           <Route 

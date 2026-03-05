@@ -60,6 +60,15 @@ export const api = {
     return handleResponse(res);
   },
 
+  addProductReview: async (id, reviewData) => {
+    const res = await fetch(`${API_BASE_URL}/api/products/${id}/reviews`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(reviewData),
+    });
+    return handleResponse(res);
+  },
+
   // Admin Catalog Management endpoints
   createProduct: async (productData) => {
     const res = await fetch(`${API_BASE_URL}/api/admin/products`, {
@@ -79,13 +88,47 @@ export const api = {
     return handleResponse(res);
   },
 
+  updateProductExtended: async (id, extendedData) => {
+    const res = await fetch(`${API_BASE_URL}/api/admin/products/${id}/extended`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(extendedData),
+    });
+    return handleResponse(res);
+  },
+
   deleteProduct: async (id) => {
     const res = await fetch(`${API_BASE_URL}/api/admin/products/${id}`, {
       method: 'DELETE',
       headers: getHeaders(),
     });
-    // Delete might return empty response or status 204. Handle parsing accordingly
     if (res.status === 204) return { success: true };
+    return handleResponse(res);
+  },
+
+  // Redis-based Cart endpoints
+  getBackendCart: async () => {
+    const res = await fetch(`${API_BASE_URL}/api/cart`, {
+      method: 'GET',
+      headers: getHeaders(),
+    });
+    return handleResponse(res);
+  },
+
+  updateBackendCart: async (cartData) => {
+    const res = await fetch(`${API_BASE_URL}/api/cart`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify(cartData),
+    });
+    return handleResponse(res);
+  },
+
+  clearBackendCart: async () => {
+    const res = await fetch(`${API_BASE_URL}/api/cart`, {
+      method: 'DELETE',
+      headers: getHeaders(),
+    });
     return handleResponse(res);
   },
 

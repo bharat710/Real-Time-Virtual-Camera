@@ -19,6 +19,24 @@ services:
     networks:
       - cloudmart-net
 
+  redis:
+    image: redis:7.0-alpine
+    container_name: cloudmart-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - cloudmart-net
+
+  mongo:
+    image: mongo:6.0
+    container_name: cloudmart-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - cloudmart-net
+
   backend:
     build:
       context: ./backend
@@ -33,9 +51,16 @@ services:
       - DB_PASSWORD=rootpassword
       - JWT_SECRET=404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
       - JWT_EXPIRATION_MS=86400000
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
+      - SPRING_DATA_MONGODB_URI=mongodb://mongo:27017/cloudmart
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
+      mongo:
+        condition: service_started
     networks:
       - cloudmart-net
 
@@ -54,6 +79,7 @@ services:
 
 volumes:
   mysql-data:
+  mongo-data:
 
 networks:
   cloudmart-net:

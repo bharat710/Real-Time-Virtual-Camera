@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { Search, ShoppingCart, Plus, Check } from 'lucide-react';
 import { api } from '../utils/api';
 import { useCart } from '../context/CartContext';
@@ -82,11 +83,15 @@ export const ProductCatalog = () => {
         <div className="product-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '30px' }}>
           {products.map(product => (
             <div key={product.id} className="glass-card" style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-              <div className="product-img-placeholder" style={{ height: '200px', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
-                <ShoppingBag size={48} />
-              </div>
+              <Link to={`/product/${product.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                <div className="product-img-placeholder" style={{ height: '200px', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+                  <ShoppingBag size={48} />
+                </div>
+              </Link>
               <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', fontWeight: '600' }}>{product.name}</h3>
+                <Link to={`/product/${product.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+                  <h3 style={{ fontSize: '1.2rem', marginBottom: '8px', fontWeight: '600', cursor: 'pointer' }}>{product.name}</h3>
+                </Link>
                 <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '16px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', height: '54px' }}>
                   {product.description}
                 </p>

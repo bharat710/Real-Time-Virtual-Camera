@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../utils/api';
-import { Plus, Edit2, Trash2, X, Archive, Tag, Clipboard } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, Archive, Tag, Clipboard, FileText, PlusCircle, Trash } from 'lucide-react';
 
 export const AdminProducts = () => {
   const [products, setProducts] = useState([]);
@@ -8,7 +8,7 @@ export const AdminProducts = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Modal/Form State
+  // Main Edit/Add Modal/Form State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [formData, setFormData] = useState({
@@ -17,6 +17,16 @@ export const AdminProducts = () => {
     price: '',
     stockQuantity: ''
   });
+
+  // Extended Details Modal State (MongoDB Data)
+  const [isExtModalOpen, setIsExtModalOpen] = useState(false);
+  const [extProductId, setExtProductId] = useState(null);
+  const [extProductName, setExtProductName] = useState('');
+  const [richDescription, setRichDescription] = useState('');
+  const [faqs, setFaqs] = useState([]);
+  const [newFaqQ, setNewFaqQ] = useState('');
+  const [newFaqA, setNewFaqA] = useState('');
+  const [extLoading, setExtLoading] = useState(false);
 
   const fetchProducts = async () => {
     try {
@@ -53,6 +63,29 @@ export const AdminProducts = () => {
     setError('');
     setSuccess('');
     setIsModalOpen(true);
+  };
+
+  const openExtModal = async (product) => {
+    setExtProductId(product.id);
+    setExtProductName(product.name);
+    setRichDescription('');
+    setFaqs([]);
+    setNewFaqQ('');
+    setNewFaqA('');
+    setError('');
+    setSuccess('');
+    setExtLoading(true);
+    setIsExtModalOpen(true);
+
+    try {
+      const details = await api.getProductById(product.id);
+      setRichDescription(details.richDescription || '');
+      setFaqs(details.faqs || []);
+    } catch (err) {
+      setError('Failed to load extended product details.');
+    } finally {
+      setExtLoading(false);
+    }
   };
 
   const handleInputChange = (e) => {
@@ -97,6 +130,37 @@ export const AdminProducts = () => {
     } catch (err) {
       setError(err.message || 'Failed to save product details.');
     }
+  };
+
+  const handleExtSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    setExtLoading(true);
+
+    try {
+      await api.updateProductExtended(extProductId, {
+        richDescription,
+        faqs
+      });
+      setSuccess('Extended specifications and FAQs saved in MongoDB!');
+      setIsExtModalOpen(false);
+    } catch (err) {
+      setError(err.message || 'Failed to save extended specifications.');
+    } finally {
+      setExtLoading(false);
+    }
+  };
+
+  const addFaq = () => {
+    if (!newFaqQ.trim() || !newFaqA.trim()) return;
+    setFaqs([...faqs, { question: newFaqQ.trim(), answer: newFaqA.trim() }]);
+    setNewFaqQ('');
+    setNewFaqA('');
+  };
+
+  const removeFaq = (idx) => {
+    setFaqs(faqs.filter((_, i) => i !== idx));
   };
 
   const handleDelete = async (id) => {
@@ -169,6 +233,14 @@ export const AdminProducts = () => {
                   </td>
                   <td style={{ padding: '16px 24px', textAlign: 'right' }}>
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+                      <button 
+                        onClick={() => openExtModal(product)} 
+                        className="btn btn-secondary" 
+                        style={{ padding: '6px 12px', fontSize: '0.8rem', borderColor: '#a855f7', color: '#c084fc' }}
+                        title="Edit Extended Specs (MongoDB)"
+                      >
+                        <FileText size={14} />
+                      </button>
                       <button onClick={() => openEditModal(product)} className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem' }}>
                         <Edit2 size={14} />
                       </button>
@@ -184,7 +256,7 @@ export const AdminProducts = () => {
         </div>
       )}
 
-      {/* Modal Dialog */}
+      {/* Main Edit/Add Modal Dialog */}
       {isModalOpen && (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
           <div className="glass-panel" style={{ width: '100%', maxWidth: '500px', padding: '32px', position: 'relative' }}>
@@ -268,6 +340,113 @@ export const AdminProducts = () => {
                 <button type="submit" className="btn btn-primary">Save Product</button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MongoDB Extended Specs Modal Dialog */}
+      {isExtModalOpen && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
+          <div className="glass-panel" style={{ width: '100%', maxWidth: '650px', padding: '32px', position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}>
+            <button onClick={() => setIsExtModalOpen(false)} style={{ position: 'absolute', top: '20px', right: '20px', background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+              <X size={20} />
+            </button>
+            
+            <h2 style={{ marginBottom: '8px', fontSize: '1.5rem', background: 'var(--primary-gradient)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              Specs & FAQs (MongoDB Data)
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '24px' }}>
+              Editing unstructured details for: <strong style={{ color: 'var(--text-primary)' }}>{extProductName}</strong>
+            </p>
+
+            {extLoading ? (
+              <div style={{ display: 'flex', justifyContent: 'center', margin: '40px 0' }}>
+                <div className="spinner"></div>
+              </div>
+            ) : (
+              <form onSubmit={handleExtSubmit}>
+                {/* Rich HTML Description */}
+                <div className="form-group" style={{ marginBottom: '24px' }}>
+                  <label className="form-label" htmlFor="rich-desc">HTML Rich Description</label>
+                  <textarea
+                    id="rich-desc"
+                    className="form-input"
+                    rows="5"
+                    placeholder="<h1>Specifications</h1><ul><li>Feature A</li></ul>"
+                    value={richDescription}
+                    onChange={(e) => setRichDescription(e.target.value)}
+                    style={{ resize: 'vertical', fontFamily: 'monospace', fontSize: '0.85rem' }}
+                  />
+                  <small style={{ color: 'var(--text-muted)', display: 'block', marginTop: '4px' }}>
+                    Supports raw HTML formatting tags (h1, p, ul, li, strong, etc.).
+                  </small>
+                </div>
+
+                {/* FAQ List Manager */}
+                <div style={{ marginBottom: '24px', borderTop: '1px solid var(--border-color)', paddingTop: '20px' }}>
+                  <h3 style={{ fontSize: '1.1rem', marginBottom: '14px', fontWeight: '600' }}>Frequently Asked Questions</h3>
+                  
+                  {/* Current FAQ List */}
+                  {faqs.length > 0 && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '16px' }}>
+                      {faqs.map((faq, idx) => (
+                        <div key={idx} style={{ display: 'flex', justify: 'space-between', alignItems: 'flex-start', background: 'rgba(0,0,0,0.15)', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+                          <div style={{ flex: 1, paddingRight: '10px' }}>
+                            <div style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--primary)', marginBottom: '4px' }}>
+                              Q: {faq.question}
+                            </div>
+                            <div style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                              A: {faq.answer}
+                            </div>
+                          </div>
+                          <button 
+                            type="button" 
+                            onClick={() => removeFaq(idx)} 
+                            style={{ background: 'none', border: 'none', color: 'var(--accent-rose)', cursor: 'pointer', padding: '4px' }}
+                          >
+                            <Trash size={14} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Add New FAQ Form inline */}
+                  <div className="glass-panel" style={{ padding: '16px', background: 'rgba(255,255,255,0.01)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '10px' }}>
+                      <input
+                        type="text"
+                        placeholder="Enter FAQ Question..."
+                        className="form-input"
+                        value={newFaqQ}
+                        onChange={(e) => setNewFaqQ(e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Enter FAQ Answer..."
+                        className="form-input"
+                        value={newFaqA}
+                        onChange={(e) => setNewFaqA(e.target.value)}
+                      />
+                    </div>
+                    <button 
+                      type="button" 
+                      onClick={addFaq} 
+                      className="btn btn-secondary" 
+                      style={{ alignSelf: 'flex-end', display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', fontSize: '0.8rem' }}
+                    >
+                      <PlusCircle size={14} />
+                      <span>Add FAQ to List</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '24px' }}>
+                  <button type="button" onClick={() => setIsExtModalOpen(false)} className="btn btn-secondary">Cancel</button>
+                  <button type="submit" className="btn btn-primary">Save Extended Details</button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}
