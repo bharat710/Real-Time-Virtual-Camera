@@ -1,12 +1,12 @@
 package com.cloudmart.controller;
 
 import com.cloudmart.dto.MessageResponse;
+import com.cloudmart.dto.PaymentCompletedEvent;
 import com.cloudmart.dto.PaymentRequest;
-import com.cloudmart.model.Order;
-import com.cloudmart.model.OrderStatus;
 import com.cloudmart.repository.OrderRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,9 +15,11 @@ import org.springframework.web.bind.annotation.*;
 public class PaymentController {
 
     private final OrderRepository orderRepository;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
 
-    public PaymentController(OrderRepository orderRepository) {
+    public PaymentController(OrderRepository orderRepository, KafkaTemplate<String, Object> kafkaTemplate) {
         this.orderRepository = orderRepository;
+        this.kafkaTemplate = kafkaTemplate;
     }
 
     @PostMapping("/charge")
@@ -28,11 +30,18 @@ public class PaymentController {
 
         return orderRepository.findById(request.getOrderId())
                 .<ResponseEntity<?>>map(order -> {
-                    // Update status to PAID
-                    order.setStatus(OrderStatus.PAID);
-                    orderRepository.save(order);
+                    // Create and publish Payment Completed Event asynchronously
+                    PaymentCompletedEvent event = new PaymentCompletedEvent(
+                            order.getId(),
+                            order.getTotalAmount(),
+                            "SUCCESS",
+                            System.currentTimeMillis()
+                    );
+                    
+                    kafkaTemplate.send("payment.completed", String.valueOf(order.getId()), event);
+
                     return ResponseEntity.ok(new MessageResponse("Payment of $" + order.getTotalAmount() 
-                            + " processed successfully. Transaction ID: TXN-" + System.currentTimeMillis()));
+                            + " initiated successfully. Transaction event published to Kafka."));
                 })
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(new MessageResponse("Error: Order not found with id: " + request.getOrderId())));
