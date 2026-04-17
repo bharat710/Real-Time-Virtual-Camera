@@ -5,6 +5,7 @@
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/controller/ProductController.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/model/Review.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/model/Product.java
+/Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/dto/PaymentCompletedEvent.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/controller/PaymentController.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/model/ProductExtended.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/repository/ProductExtendedRepository.java
@@ -17,6 +18,7 @@
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/controller/AuthController.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/model/OrderItem.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/dto/CheckoutItemRequest.java
+/Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/consumer/OrderEventConsumer.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/security/JwtAuthenticationFilter.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/security/SecurityConfig.java
 /Users/bharat/Documents/Projects/ShopSphere/backend/src/main/java/com/cloudmart/CloudMartApplication.java
